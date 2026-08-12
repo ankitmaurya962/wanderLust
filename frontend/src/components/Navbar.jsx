@@ -2,7 +2,7 @@ import React, { useState, useContext, useRef, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import API from "../utils/api";
 import { AuthContext } from "../context/AuthContext";
-import toast from "react-hot-toast";
+import notifications from "../utils/notifications";
 import {
   FaBars,
   FaTimes,
@@ -31,16 +31,16 @@ const Navbar = () => {
   };
 
   const handleLogout = async () => {
-    const toastId = toast.loading("Logging out...");
+    const toastId = notifications.loading("logout", "Logging out...");
     try {
       await API.get("/api/logout", { withCredentials: true });
-      toast.success("Logged out 👋", { id: toastId });
+      notifications.success(toastId, "Logged out");
       navigate("/", { replace: true });
       setUser(null);
       setDropdownOpen(false);
       setMenuOpen(false);
-    } catch {
-      toast.dismiss(toastId);
+    } catch (error) {
+      notifications.apiError(toastId, error, "Failed to log out");
     }
   };
 

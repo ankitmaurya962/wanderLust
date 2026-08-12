@@ -1,5 +1,5 @@
 import API from "../utils/api";
-import toast from "react-hot-toast";
+import notifications from "../utils/notifications";
 
 let isRedirecting = false;
 
@@ -9,7 +9,12 @@ API.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
-    const message = error.response?.data?.message || "Something went wrong ❌";
+
+    // Requests are responsible for their own user-facing errors. Showing them
+    // here as well caused duplicate toasts throughout the app.
+    if (error.code === "ERR_CANCELED") {
+      return Promise.reject(error);
+    }
 
     if (error.config?.url?.includes("/signin")) {
       return Promise.reject(error);
@@ -20,14 +25,12 @@ API.interceptors.response.use(
       if (!isRedirecting) {
         isRedirecting = true;
 
-        toast.error("Please login first 🔒");
+        notifications.error("auth-required", "Please sign in to continue.");
 
         setTimeout(() => {
           window.location.href = "/signin";
         }, 1000);
       }
-    } else {
-      toast.error(message);
     }
 
     return Promise.reject(error);

@@ -1,3 +1,15 @@
+const defaultImage =
+  "https://res.cloudinary.com/dldtcjzis/image/upload/v1776517498/defaultlisting_zpazmc.jpg";
+
+const optimizedCardImage = (url = defaultImage) => {
+  if (!url.includes("res.cloudinary.com")) return url;
+
+  return url.replace(
+    "/upload/",
+    "/upload/f_auto,q_auto:low,w_640,c_fill,g_auto/",
+  );
+};
+
 const ListingCard = ({ list, onClick }) => {
   return (
     <div
@@ -7,8 +19,10 @@ const ListingCard = ({ list, onClick }) => {
       {/* Image */}
       <div className="relative overflow-hidden rounded-xl border border-white/10">
         <img
-          src={list.image?.url || "https://res.cloudinary.com/dldtcjzis/image/upload/v1776517498/defaultlisting_zpazmc.jpg"}
+          src={optimizedCardImage(list.image?.url)}
           alt={list.title}
+          loading="lazy"
+          decoding="async"
           className="h-[250px] w-full object-cover transition duration-500 group-hover:scale-110"
         />
 

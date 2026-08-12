@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import API from "../utils/api";
 import Navbar from "../components/Navbar";
-import toast from "react-hot-toast";
+import notifications from "../utils/notifications";
 import { useNavigate } from "react-router-dom";
 
 const MyBooking = () => {
@@ -21,7 +21,7 @@ const MyBooking = () => {
       const res = await API.get(`/api/bookings/${id}/refund-preview`);
       setModalRefund(res.data.refund);
     } catch {
-      toast.error("Failed to fetch refund");
+      notifications.apiError("refund-preview", error, "Failed to fetch refund");
       setSelectedBooking(null);
     } finally {
       setLoadingRefund(false);
@@ -42,11 +42,11 @@ const MyBooking = () => {
         ),
       );
 
-      toast.success("Booking cancelled");
+      notifications.success("booking-cancel", "Booking cancelled");
       setSelectedBooking(null);
       setModalRefund(null);
-    } catch {
-      toast.error("Cancel failed");
+    } catch (error) {
+      notifications.apiError("booking-cancel", error, "Failed to cancel booking");
     } finally {
       setLoadingId(null);
     }
@@ -61,9 +61,9 @@ const MyBooking = () => {
       // remove from UI
       setBookings((prev) => prev.filter((b) => b._id !== id));
 
-      toast.success("Booking deleted");
-    } catch (err) {
-      toast.error("Delete failed");
+      notifications.success("booking-delete", "Booking deleted");
+    } catch (error) {
+      notifications.apiError("booking-delete", error, "Failed to delete booking");
     } finally {
       setLoadingId(null);
     }

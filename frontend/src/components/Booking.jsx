@@ -2,7 +2,7 @@ import React from "react";
 import API from "../utils/api";
 import { useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
-import toast from "react-hot-toast";
+import notifications from "../utils/notifications";
 import { useContext } from "react";
 import { useLocation } from "react-router-dom";
 import { useState } from "react";
@@ -23,7 +23,7 @@ const Booking = ({ price, listingId }) => {
     e.preventDefault();
 
     if (!user) {
-      toast.error("Please login to book this listing");
+      notifications.error("booking-login", "Please sign in to book this listing.");
       navigate("/signin", {
         state: { from: location.pathname },
       });
@@ -72,7 +72,7 @@ const Booking = ({ price, listingId }) => {
               paymentStatus: "paid",
             });
             navigate('/mybooking');
-            toast.success("Booking confirmed ✅");
+            notifications.success("booking-confirm", "Booking confirmed");
             
           }
         },
@@ -84,9 +84,10 @@ const Booking = ({ price, listingId }) => {
 
       const rzp = new window.Razorpay(options);
       rzp.open();
-    } catch (error) {
+  } catch (error) {
       console.log("FULL ERROR:", error.response?.data);
       console.log("payment error:", error);
+      notifications.apiError("booking-payment", error, "Unable to process booking");
     }
   };
   return (

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import API from "../utils/api";
 import { useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
+import notifications from "../utils/notifications";
 import Navbar from "../components/Navbar";
 import { motion } from "framer-motion";
 
@@ -32,7 +32,7 @@ const New = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const toastId = toast.loading("Creating listing...");
+    const toastId = notifications.loading("listing-create", "Creating listing...");
 
     try {
       setLoading(true);
@@ -49,14 +49,13 @@ const New = () => {
         formData.append("image", file);
       }
 
-      const res = await API.post("/api/listings", formData);
+      await API.post("/api/listings", formData);
 
-      toast.success("Listing created successfully 🎉", { id: toastId });
+      notifications.success(toastId, "Listing created successfully");
 
       navigate("/listings");
     } catch (err) {
-      toast.dismiss(toastId);
-      console.error(err.response?.data || err.message);
+      notifications.apiError(toastId, err, "Failed to create listing");
     } finally {
       setLoading(false);
     }

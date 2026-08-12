@@ -69,6 +69,7 @@ const listingSchema = new Schema({
 
 // ADD GEO INDEX HERE
 listingSchema.index({ geometry: "2dsphere" });
+listingSchema.index({ category: 1 });
 
 //middleware to delete review after deleting listing
 listingSchema.post("findOneAndDelete", async (listing) => {

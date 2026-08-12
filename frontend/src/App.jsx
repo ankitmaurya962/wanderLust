@@ -16,7 +16,19 @@ import NotFound from "./pages/NotFound";
 const App = () => {
   return (
     <div className="min-h-screen flex flex-col bg-black">
-      <Toaster position="top-center" />
+      <Toaster
+        position="top-center"
+        gutter={8}
+        toastOptions={{
+          duration: 3500,
+          style: {
+            background: "#18181b",
+            color: "#fff",
+            border: "1px solid rgba(255,255,255,0.12)",
+          },
+          success: { duration: 2500 },
+        }}
+      />
 
       {/* 👇 MAIN CONTENT */}
       <div className="flex-grow">

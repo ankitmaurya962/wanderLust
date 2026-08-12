@@ -3,6 +3,8 @@ const getCoordinates = require("../utils/geocoding");
 
 module.exports.index = async (req, res, next) => {
   const { category, place } = req.query;
+  const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 12, 1), 24);
   let filter = {};
   if (category) {
     filter.category = category;
@@ -10,8 +12,25 @@ module.exports.index = async (req, res, next) => {
   if(place){
     filter.location = {$regex: place, $options: 'i'};
   }
-  const AllList = await Listing.find(filter);
-  res.json(AllList);
+  const [listings, total] = await Promise.all([
+    Listing.find(filter)
+      .select("title image price location country category")
+      .sort({ _id: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
+    Listing.countDocuments(filter),
+  ]);
+
+  res.json({
+    listings,
+    pagination: {
+      page,
+      limit,
+      total,
+      hasMore: page * limit < total,
+    },
+  });
 };
 
 module.exports.newListing = async (req, res, next) => {

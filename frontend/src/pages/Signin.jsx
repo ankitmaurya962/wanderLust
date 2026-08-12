@@ -2,7 +2,7 @@ import React, { useState, useContext, useEffect, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import API from "../utils/api";
 import { AuthContext } from "../context/AuthContext";
-import toast from "react-hot-toast";
+import notifications from "../utils/notifications";
 import Navbar from "../components/Navbar";
 
 const Signin = () => {
@@ -22,7 +22,7 @@ const Signin = () => {
   useEffect(() => {
   if (!loading && user) {
     if (!loginSubmitted.current) {
-      toast.error("Already logged in");
+      notifications.error("signin-status", "You are already signed in.");
     }
     navigate(from, { replace: true });
   }
@@ -32,7 +32,7 @@ const Signin = () => {
   const submitHandler = async (e) => {
     e.preventDefault();
 
-    const toastId = toast.loading("Logging in...");
+    const toastId = notifications.loading("signin", "Logging in...");
 
     try {
       const res = await API.post("/api/signin", login, {
@@ -42,19 +42,17 @@ const Signin = () => {
       if (res.data.success) {
         loginSubmitted.current = true;
         setUser(res.data.user);
-        toast.success("Login successful ✅", { id: toastId });
+        notifications.success(toastId, "Login successful");
         navigate(from, { replace: true });
       }
     } catch (error) {
-      toast.error(error.response?.data?.message || "Invalid username or password ❌", {
-        id: toastId,
-      });
+      notifications.apiError(toastId, error, "Invalid username or password");
     }
   };
 
   useEffect(() => {
     if (location.state?.message) {
-      toast.error(location.state.message);
+      notifications.error("signin-redirect", location.state.message);
       window.history.replaceState({}, document.title);
     }
   }, []);

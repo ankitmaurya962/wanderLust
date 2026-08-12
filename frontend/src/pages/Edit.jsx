@@ -1,7 +1,7 @@
 import { useEffect, useState, useContext } from "react";
 import API from "../utils/api";
 import { useParams, useNavigate } from "react-router-dom";
-import toast from "react-hot-toast";
+import notifications from "../utils/notifications";
 import { AuthContext } from "../context/AuthContext";
 import Navbar from "../components/Navbar";
 import { FaRegCompass } from "react-icons/fa";
@@ -45,15 +45,15 @@ const Edit = () => {
 
   useEffect(() => {
     const fetchListing = async () => {
-      const toastId = toast.loading("Fetching listing...");
+      const toastId = notifications.loading("listing-edit-fetch", "Fetching listing...");
 
       try {
         const res = await API.get(`/api/listings/${id}`);
         const data = res.data.data || res.data;
 
         if (user && user._id !== data.owner?._id) {
-          toast.dismiss(toastId);
-          toast.error("You are not authorized ❌");
+          notifications.dismiss(toastId);
+          notifications.error("listing-edit-auth", "You are not authorized.");
           navigate("/listings");
           return;
         }
@@ -68,9 +68,9 @@ const Edit = () => {
           image: data.image?.url || "",
         });
 
-        toast.dismiss(toastId);
+        notifications.dismiss(toastId);
       } catch (err) {
-        toast.dismiss(toastId);
+        notifications.dismiss(toastId);
         setError("Failed to load listing");
       } finally {
         setLoading(false);
@@ -91,16 +91,16 @@ const Edit = () => {
     e.preventDefault();
 
     if (form.price <= 0) {
-      toast.error("Price must be greater than 0");
+      notifications.error("listing-price", "Price must be greater than 0.");
       return;
     }
 
     if (!form.category) {
-      toast.error("Please select a category");
+      notifications.error("listing-category", "Please select a category.");
       return;
     }
 
-    const toastId = toast.loading("Updating listing...");
+    const toastId = notifications.loading("listing-update", "Updating listing...");
 
     try {
       const formData = new FormData();
@@ -117,10 +117,10 @@ const Edit = () => {
 
       await API.patch(`/api/listings/${id}`, formData);
 
-      toast.success("Listing updated ✨", { id: toastId });
+      notifications.success(toastId, "Listing updated");
       navigate(`/listings/${id}`);
     } catch (err) {
-      toast.dismiss(toastId);
+      notifications.apiError(toastId, err, "Failed to update listing");
     }
   };
 

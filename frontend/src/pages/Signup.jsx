@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import API from "../utils/api";
-import toast from "react-hot-toast";
+import notifications from "../utils/notifications";
 import Navbar from "../components/Navbar";
 
 const Signup = () => {
@@ -16,7 +16,7 @@ const Signup = () => {
   const submitHandler = async (e) => {
     e.preventDefault();
 
-    const toastId = toast.loading("Creating account...");
+    const toastId = notifications.loading("account-create", "Creating account...");
 
     try {
       const res = await API.post("/api/signup", user, {
@@ -24,11 +24,11 @@ const Signup = () => {
       });
 
       if (res.data.success) {
-        toast.success("Account created successfully 🎉", { id: toastId });
+        notifications.success(toastId, "Account created successfully");
         navigate("/signin", { replace: true });
       }
     } catch (error) {
-      toast.dismiss(toastId);
+      notifications.apiError(toastId, error, "Failed to create account");
     }
   };
 

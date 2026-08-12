@@ -2,7 +2,7 @@ import React, { useEffect, useState, useContext } from "react";
 import API from "../utils/api";
 import { useParams, useNavigate } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
-import toast from "react-hot-toast";
+import notifications from "../utils/notifications";
 import Map from "../components/Map";
 import StarRating from "../components/StarRating";
 import Rating from "@mui/material/Rating";
@@ -35,7 +35,7 @@ const Show = () => {
           return;
         }
 
-        toast.error("Something went wrong");
+        notifications.apiError("listing-fetch", err, "Failed to load listing");
       } finally {
         setLoading(false);
       }
@@ -45,20 +45,20 @@ const Show = () => {
   }, [id, navigate]);
 
   const handleDeleteListing = async () => {
-    const toastId = toast.loading("Deleting listing...");
+    const toastId = notifications.loading("listing-delete", "Deleting listing...");
     try {
       await API.delete(`/api/listings/${id}`);
-      toast.success("Listing deleted 🗑️", { id: toastId });
+      notifications.success(toastId, "Listing deleted");
       navigate("/listings");
     } catch (err) {
-      toast.dismiss(toastId);
+      notifications.apiError(toastId, err, "Failed to delete listing");
     }
   };
 
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
 
-    const toastId = toast.loading("Adding review...");
+    const toastId = notifications.loading("review-create", "Adding review...");
     try {
       await API.post(`/api/listings/${id}/reviews`, {
         review: {
@@ -67,7 +67,7 @@ const Show = () => {
         },
       });
 
-      toast.success("Review added 🎉", { id: toastId });
+      notifications.success(toastId, "Review added");
 
       const res = await API.get(`/api/listings/${id}`);
       setListing(res.data);
@@ -75,22 +75,22 @@ const Show = () => {
       setRating(1);
       setComment("");
     } catch (err) {
-      toast.dismiss(toastId);
+      notifications.apiError(toastId, err, "Failed to add review");
     }
   };
 
   const handleDeleteReview = async (reviewId) => {
-    const toastId = toast.loading("Deleting review...");
+    const toastId = notifications.loading("review-delete", "Deleting review...");
     try {
       await API.delete(`/api/listings/${id}/reviews/${reviewId}`);
-      toast.success("Review deleted 🗑️", { id: toastId });
+      notifications.success(toastId, "Review deleted");
 
       setListing((prev) => ({
         ...prev,
         reviews: prev.reviews.filter((r) => r._id !== reviewId),
       }));
     } catch (err) {
-      toast.dismiss(toastId);
+      notifications.apiError(toastId, err, "Failed to delete review");
     }
   };
 

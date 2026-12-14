@@ -1,6 +1,6 @@
 # WanderLust
 
-WanderLust is a full-stack travel stay booking application inspired by marketplace-style listing platforms. Users can browse stays, filter by category or place, view maps, sign up/sign in, create and manage listings, write reviews, book stays, and make payments through Razorpay.
+WanderLust is a full-stack travel and stay booking application inspired by marketplace-style listing platforms. Users can browse stays, filter by category or place, view maps, sign up/sign in, create and manage listings, write reviews, book stays, and make payments through Razorpay.
 
 ## Features
 

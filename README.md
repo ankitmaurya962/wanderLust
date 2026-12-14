@@ -226,5 +226,5 @@ POST /api/verify-payment
 
 ## Author
 
-Ankit Maurya
+Ankit Maurya and
 Aman Tiwari
